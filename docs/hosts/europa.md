@@ -10,6 +10,9 @@ with the UEFI fallback path. The `skylab` account uses UID 1001, the shared
 Skylab public key, and a password for `sudo`. SSH permits public-key login
 for the admin account and denies root and password login.
 
+Tailscale starts at boot. After installation, run `just tailscale-up` to enroll
+the instance. See [Tailscale setup](../maintenance.md#tailscale).
+
 The filesystem labels `nixos` (ext4) and `ESP` (FAT) describe a future NixOS
 boot disk. Verify the destination volume and a recovery path through the OCI
 serial console before any install. The separate data volume is outside the

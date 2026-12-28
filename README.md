@@ -65,6 +65,7 @@ in `src/dotfiles/`; `src/chezmoi/` points to them without duplicating settings.
 The checkout can live anywhere. NixOS uses a configurable user-local live-link
 anchor; chezmoi discovers its source location. Use one deployment owner per home.
 
+Vim and Bottom (`btm`) are installed system-wide on every NixOS host.
 Neovim and Emacs are retained. Editor helpers stay global; project compilers,
 runtimes, and notebooks belong to projects. The Rust overlay/global toolchain
 and Helix are removed.
