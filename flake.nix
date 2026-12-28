@@ -27,6 +27,9 @@
     let
       mkHost = import ./src/lib/mk-host.nix { inherit inputs; };
       mkUser = import ./src/lib/mk-user.nix;
+      skylabAuthorizedKeys = [
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAknKoOCh4U3ZQK839e+i29Ae79hTbhoGlqPrmAjDBwd"
+      ];
       skylab = { config, lib, ... }: mkUser {
         name = "skylab";
         profile = "complete";
@@ -38,9 +41,7 @@
           ./src/modules/home/proton.nix
           ./src/modules/home/zsh.nix
         ];
-        authorizedKeys = [
-          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAknKoOCh4U3ZQK839e+i29Ae79hTbhoGlqPrmAjDBwd"
-        ];
+        authorizedKeys = skylabAuthorizedKeys;
         extraGroups = [ "wheel" "networkmanager" "adm" ]
           ++ lib.optional config.virtualisation.docker.enable "docker"
           ++ lib.optionals config.virtualisation.libvirtd.enable [ "kvm" "libvirtd" ]
@@ -49,6 +50,20 @@
     in
     {
       nixosConfigurations = {
+        europa = mkHost {
+          hostName = "europa";
+          system = "aarch64-linux";
+          users = [
+            {
+              users.users.skylab = {
+                isNormalUser = true;
+                uid = 1001;
+                extraGroups = [ "wheel" ];
+                openssh.authorizedKeys.keys = skylabAuthorizedKeys;
+              };
+            }
+          ];
+        };
         jupiter = mkHost {
           hostName = "jupiter";
           users = [ skylab ];

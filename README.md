@@ -1,8 +1,9 @@
 # Nixfiles
 
-Personal NixOS configurations for `jupiter`, `mars`, and
-[`moon` (Surface Go 3)](docs/hosts/moon.md), with Home Manager integrated into each
-system. Moon was installed successfully, reported on 2026-10-29, with camera,
+Personal NixOS configurations for `jupiter`, `mars`,
+[`moon` (Surface Go 3)](docs/hosts/moon.md), and
+[`europa` (Oracle Cloud VPS)](docs/hosts/europa.md). The workstations use Home
+Manager. Moon was installed successfully, reported on 2026-10-29, with camera,
 pen, rotation, and folio keyboard working. Development and repository checks
 continue from Ubuntu; device-specific follow-up checks are tracked separately.
 
@@ -38,8 +39,8 @@ pixi run --locked baseline
 pixi run --locked test-portable-nix
 ```
 
-The baseline checks all three hosts and records warnings, packages, policy,
-and build plans. The portable rehearsal applies the complete chezmoi tree into
+The baseline checks `jupiter`, `mars`, and `moon` and records warnings, packages,
+policy, and build plans. The portable rehearsal applies the complete chezmoi tree into
 one temporary home, checks every native link, relocates the checkout, and runs
 pinned applications. Focused `test-*-nix` tasks check individual app integrations.
 Reports are written to fresh temporary directories. These are evaluation and
