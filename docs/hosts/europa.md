@@ -13,10 +13,16 @@ for the admin account and denies root and password login.
 Tailscale starts at boot. After installation, run `just tailscale-up` to enroll
 the instance. See [Tailscale setup](../maintenance.md#tailscale).
 
-The filesystem labels `nixos` (ext4) and `ESP` (FAT) describe a future NixOS
-boot disk. Verify the destination volume and a recovery path through the OCI
-serial console before any install. The separate data volume is outside the
-host configuration.
+## Boot volume layout
+
+[Europa's Disko configuration](../../src/hosts/europa/disk-config.nix) targets
+the 50 GB OCI boot volume by its WWN. It creates a GPT with a 1 GiB FAT EFI
+partition labeled `ESP` at `/boot` and an ext4 partition labeled `nixos` at `/`.
+The separate 150 GB XFS data volume is outside the Disko layout.
+
+`just disko europa` erases the configured boot volume. Before running it,
+verify the WWN in the installer against the OCI boot attachment, test the OCI
+serial console, and confirm how to boot the Rocky backup if recovery is needed.
 
 ## Provision the sudo password before installation
 
@@ -76,3 +82,19 @@ A fresh VM boot with a provisioned agenix identity and encrypted yescrypt hash
 verified that `sudo` rejected an absent or incorrect password and accepted the
 provisioned password. SSH still accepted the test key, and the running daemon's
 password and keyboard-interactive authentication were disabled.
+
+### Full Disko install rehearsal
+
+An ARM64 UEFI rescue VM ran the pinned Disko script with the boot device set to
+the VM's VirtIO disk ID. Disko replaced the test boot disk's old GPT and mounted
+the new filesystems at `/mnt` and `/mnt/boot`. A separate writable XFS disk was
+attached throughout the rehearsal. Its checksum matched before formatting,
+after installation, and after the final shutdown.
+
+The rehearsal provisioned a temporary agenix identity and encrypted password
+hash, then used `nixos-install --system` to install the prebuilt Europa closure.
+With the rescue disk removed and fresh UEFI variables, the VM booted from the
+installed fallback loader. Key-based SSH, password-required `sudo`, and the
+Tailscale service worked on first boot and after a second reboot. The rehearsal
+started from a local rescue disk. The OCI `kexec` transition and recovery access
+are deployment checks.

@@ -3,7 +3,9 @@
 {
   imports = [
     inputs.agenix.nixosModules.default
+    inputs.disko.nixosModules.disko
     (modulesPath + "/profiles/qemu-guest.nix")
+    ./disk-config.nix
     ../../modules/nixos/nix.nix
   ];
 
@@ -21,19 +23,6 @@
         enable = true;
         configurationLimit = 5;
       };
-    };
-  };
-
-  # Filesystem labels for a new NixOS boot disk. The data volume is separate.
-  fileSystems = {
-    "/" = {
-      device = "/dev/disk/by-label/nixos";
-      fsType = "ext4";
-    };
-    "/boot" = {
-      device = "/dev/disk/by-label/ESP";
-      fsType = "vfat";
-      options = [ "umask=0077" ];
     };
   };
 
