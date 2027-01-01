@@ -6,6 +6,7 @@
     inputs.disko.nixosModules.disko
     (modulesPath + "/profiles/qemu-guest.nix")
     ./disk-config.nix
+    ./lifehost.nix
     ../../modules/nixos/nix.nix
   ];
 
