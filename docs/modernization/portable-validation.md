@@ -3,13 +3,12 @@
 The complete chezmoi deployment now has one repeatable application rehearsal:
 
 ```sh
-pixi run --locked test-portable-nix
+nix develop -c just test-portable-nix
 ```
 
-It runs on the current non-NixOS system in an isolated temporary home. Chezmoi
-and orchestration tools come from Pixi; the actual application binaries come
-from the existing pinned Nix test fixtures. No Home Manager generation is built
-or activated for this rehearsal.
+It runs in an isolated temporary home. The development shell supplies chezmoi
+and orchestration tools. The pinned Nix test fixtures supply application
+binaries.
 
 ## What is covered
 
@@ -64,7 +63,7 @@ The final run also gives every application private XDG state and an empty workin
 directory; application checks do not depend on the repository as their cwd.
 Recipe lint, syntax parsing of all 46 Nix files, and the existing portable checks
 also pass. The added fixture lives under `src/tests/`; scripts remain in the
-justfile and test state stays under temporary directories or ignored `.pixi/`.
+justfile. Test state stays under temporary directories or ignored `.nixfiles/`.
 
 No input, native config, system/home package selection, state version, hardware,
 or host policy changed in this phase. The lockfile SHA-256 remains

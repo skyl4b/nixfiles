@@ -99,8 +99,8 @@ making this translation.
 
 ## Verification
 
-Run the recipes directly with `just`. On the current Ubuntu preparation host,
-enter `pixi shell --locked` first to supply development tools:
+Enter `nix develop` to supply the development tools, then run the recipes with
+`just`.
 
 ```sh
 just check

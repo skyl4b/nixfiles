@@ -88,15 +88,15 @@ loading in the [manual](https://direnv.net/man/direnv.1.html).
 ## Verification
 
 ```sh
-pixi run --locked check
-NIXFILES_TEST_ROOT=/absolute/path/to/writable/scratch pixi run --locked test-yazi-direnv-nix
-NIXFILES_TEST_ROOT=/absolute/path/to/writable/scratch pixi run --locked baseline
+nix develop -c just check
+nix develop -c env NIXFILES_TEST_ROOT=/absolute/path/to/writable/scratch just test-yazi-direnv-nix
+nix develop -c env NIXFILES_STORE=/absolute/path/to/writable/scratch just baseline
 ```
 
 `check` includes `test-yazi-direnv`: chezmoi deployment into a temporary home,
 file/directory link checks, TOML and Lua parsing, ShellCheck, syntax-theme XML and
-license checks, live edits, and checkout relocation. Development/test tooling
-comes from Pixi; scripts live in the justfile.
+license checks, live edits, and checkout relocation. The development shell
+supplies the tools for the justfile recipes.
 
 `test-yazi-direnv-nix` builds an isolated Home Manager file tree, checks shell
 integration and the nix-direnv library link,

@@ -62,9 +62,9 @@ update does not automatically replace these native settings.
 ## Verification
 
 ```sh
-pixi run --locked check
-NIXFILES_TEST_ROOT=/absolute/path/to/writable/scratch pixi run --locked test-starship-gitui-nix
-NIXFILES_TEST_ROOT=/absolute/path/to/writable/scratch pixi run --locked baseline
+nix develop -c just check
+nix develop -c env NIXFILES_TEST_ROOT=/absolute/path/to/writable/scratch just test-starship-gitui-nix
+nix develop -c env NIXFILES_STORE=/absolute/path/to/writable/scratch just baseline
 ```
 
 `check` includes `test-starship-gitui`, covering chezmoi links, native TOML parsing,
@@ -82,7 +82,7 @@ runs gitui against a throwaway repository, checking actual RON loading, theme
 colors, `j`/`k` navigation, F1 help, and live theme edits. Test-only color settings
 allow the harness to inspect the theme independently of the calling terminal.
 
-Development tools and terminal-test libraries come from Pixi. Test logic remains
+The development shell supplies the tools and terminal-test libraries. Test logic remains
 in the justfile, with only the Nix fixture under `src/tests/`. Test configs,
 repositories, caches, and logs stay in temporary directories. No Home Manager
 activation, real-repository mutation, or deployment is performed.

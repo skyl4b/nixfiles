@@ -12,19 +12,18 @@ For a device installation, follow the [installation walkthrough](docs/install.md
 
 ## Development
 
-Pixi supplies development tools; automation lives in the justfile:
+From the checkout, use the flake's development shell with Nix and flakes enabled.
 
 ```sh
-pixi run --locked check
-pixi run --locked hosts
-pixi run --locked check-host jupiter
-pixi run --locked plan jupiter
+nix develop -c just check
+nix develop -c just hosts
+nix develop -c just check-host jupiter
+nix develop -c just plan jupiter
 ```
 
-The commands can also be run directly with `just` when their dependencies are
-available. Both NixOS user profiles include `just`; keyboard registration uses
-`just remap-keyboard "Keyboard Name"` without Pixi. Pixi currently supplies the
-development environment while preparing the migration.
+Run `nix develop` for an interactive shell, or call `just` directly if the tools
+are already installed. Both NixOS user profiles include `just` for day-to-day
+recipes such as `just remap-keyboard "Keyboard Name"`.
 
 `check` lints recipes, parses Nix, and exercises portable files in temporary homes.
 `check-host` evaluates the chosen system; `plan` requests its build plan. Neither
@@ -35,8 +34,8 @@ tasks. See [all workflows](docs/modernization/workflows.md).
 ## Validation
 
 ```sh
-pixi run --locked baseline
-pixi run --locked test-portable-nix
+nix develop -c just baseline
+nix develop -c just test-portable-nix
 ```
 
 The baseline checks `jupiter`, `mars`, and `moon` and records warnings, packages,
@@ -46,16 +45,12 @@ pinned applications. Focused `test-*-nix` tasks check individual app integration
 Reports are written to fresh temporary directories. These are evaluation and
 application tests; they do not prove complete NixOS builds or hardware operation.
 
-On non-NixOS systems, tests use a writable store under ignored `.pixi/nix-test`.
-To use another root:
+Host recipes and the baseline use the configured Nix store. Focused tests that
+require an isolated store use the ignored `.nixfiles/nix-test` directory. Set
+`NIXFILES_TEST_ROOT` to use another absolute scratch path for those tests.
 
-```sh
-NIXFILES_TEST_ROOT=/absolute/writable/scratch pixi run --locked baseline
-```
-
-Nix supplies actual test applications; repository development dependencies stay
-in Pixi. See [store details](docs/modernization/baseline.md#testing-from-a-non-nixos-system)
-and the [portable validation results](docs/modernization/portable-validation.md).
+See the [store settings](docs/maintenance.md#run-checks-with-a-writable-nix-store)
+and [portable validation results](docs/modernization/portable-validation.md).
 
 ## Layout and ownership
 

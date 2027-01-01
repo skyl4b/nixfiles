@@ -44,12 +44,8 @@ Language servers and applications may still carry private runtime/compiler
 dependencies. Removing a global package entry does not eliminate those internal
 dependencies or promise that every executable is absent from all Nix closures.
 
-No hypothetical Rust, Python, or web project environments are added to this
-configuration repository. Each actual project should declare and pin its own
-tools. In this repository, Pixi remains the source of development dependencies;
-its manifest and lockfile need no change for this split. No repository Nix
-devShell is introduced. Native dotfiles and their chezmoi/Home Manager ownership
-remain unchanged.
+Each project declares and pins its own language tools. The nixfiles development
+shell supplies the tools used by the repository's Just recipes.
 
 ## Neovim providers
 
@@ -69,8 +65,8 @@ The existing system Neovim fallback is unchanged.
 ## Validation
 
 ```sh
-pixi run --locked just _syntax
-NIXFILES_TEST_ROOT=/absolute/path/to/writable/scratch pixi run --locked baseline
+nix develop -c just _syntax
+nix develop -c env NIXFILES_STORE=/absolute/path/to/writable/scratch just baseline
 ```
 
 The headless test builds the actual selected home Neovim package. In temporary

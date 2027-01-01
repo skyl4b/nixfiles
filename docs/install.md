@@ -156,8 +156,7 @@ nix --extra-experimental-features 'nix-command flakes' shell \
   ".#nixosConfigurations.${host}.pkgs.jq"
 ```
 
-Pixi is not needed in the installer. Exporting the names preserves them when
-entering the Nix shell.
+Exporting the names preserves them when entering the Nix shell.
 
 ## 5. Verify storage, partition, and mount
 
@@ -324,14 +323,11 @@ SSH now uses the installed user and its configured authorized keys. The new
 installation has different SSH host keys from the live session; verify the new
 fingerprint on the device console before updating the client's known-host entry.
 
-Both current user profiles include `just`. Full repository development checks
-still require their development tools; until Pixi is replaced, bootstrap them
-from the installed checkout. Set `host` again after reboot before running:
+Both current user profiles include `just`. Use the development shell from the
+installed checkout for the full repository check.
 
 ```sh
-host=YOUR_HOST_NAME
-nix shell ".#nixosConfigurations.${host}.pkgs.pixi" -c pixi shell --locked
-just check
+nix develop -c just check
 ```
 
 Daily recipes such as

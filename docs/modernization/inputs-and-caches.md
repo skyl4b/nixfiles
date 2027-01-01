@@ -48,8 +48,7 @@ previously built its Rust toolchain against that private node.
 The [Nix manual](https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-flake.html#flake-inputs)
 documents input following and notes that modules/overlays commonly use the
 consumer's package set already. Home Manager's `useGlobalPkgs` and the two
-explicit overlays stay in place. No replacement input or repository devShell
-was introduced; repository development dependencies remain in Pixi.
+explicit overlays stay in place.
 
 ## Cache scope
 
@@ -71,10 +70,10 @@ Catppuccin's cache was never enabled in the audited configuration.
 ## Validation and later version updates
 
 ```sh
-pixi run --locked check
-NIXFILES_TEST_ROOT=/absolute/path/to/writable/scratch pixi run --locked baseline
-NIXFILES_TEST_ROOT=/absolute/path/to/writable/scratch pixi run --locked test-yazi-direnv-nix
-NIXFILES_TEST_ROOT=/absolute/path/to/writable/scratch pixi run --locked test-starship-gitui-nix
+nix develop -c just check
+nix develop -c env NIXFILES_STORE=/absolute/path/to/writable/scratch just baseline
+nix develop -c env NIXFILES_TEST_ROOT=/absolute/path/to/writable/scratch just test-yazi-direnv-nix
+nix develop -c env NIXFILES_TEST_ROOT=/absolute/path/to/writable/scratch just test-starship-gitui-nix
 ```
 
 The lock graph was regenerated from cached sources. Each retained direct input's

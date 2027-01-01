@@ -2,8 +2,8 @@
 
 set tempdir := "/tmp"
 
-# Keep test state under Pixi unless a writable scratch root is supplied.
-export NIXFILES_TEST_ROOT := env("NIXFILES_TEST_ROOT", justfile_directory() / ".pixi/nix-test")
+# Keep isolated test state under the checkout unless a scratch root is supplied.
+export NIXFILES_TEST_ROOT := env("NIXFILES_TEST_ROOT", justfile_directory() / ".nixfiles/nix-test")
 export NIXFILES_CHECKOUT := justfile_directory()
 export NIXFILES_STORE := env("NIXFILES_STORE", "auto")
 

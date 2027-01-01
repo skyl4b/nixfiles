@@ -1,7 +1,7 @@
 # Explicit repository workflows (NIX-18)
 
 The justfile separates validation, builds, activation, portable dotfiles, and
-updates. Pixi supplies the tools and forwards recipe arguments. Deployment is
+updates. The flake's development shell supplies the tools. Deployment is
 still deferred; none of these changes activates Jupiter, Mars, or Moon. The
 baseline now evaluates all three host configurations, including Moon's planned
 installation layout.
@@ -11,10 +11,10 @@ installation layout.
 Run from anywhere inside this checkout:
 
 ```sh
-pixi run --locked hosts
-pixi run --locked check-host jupiter
-pixi run --locked plan jupiter
-pixi run --locked build jupiter
+nix develop -c just hosts
+nix develop -c just check-host jupiter
+nix develop -c just plan jupiter
+nix develop -c just build jupiter
 ```
 
 `hosts` discovers names from `nixosConfigurations`; there is no second host list
@@ -28,7 +28,7 @@ All four recipes refuse changes to the lockfile.
 To compare a newly built host against an existing generation in the same store:
 
 ```sh
-pixi run --locked diff jupiter /nix/store/previous-system-path
+nix develop -c just diff jupiter /nix/store/previous-system-path
 ```
 
 Replace the example with an actual logical store path. On the matching NixOS
@@ -43,24 +43,18 @@ or using paths with spaces requires no committed path change.
 
 ## Select a store
 
-`NIXFILES_STORE=auto` is the default. On NixOS, detected by `/etc/NIXOS`, the new
-recipes use the system daemon. On other systems they use the writable relocated
-store rooted at `NIXFILES_TEST_ROOT`, defaulting to `.pixi/nix-test`:
+`NIXFILES_STORE=auto` uses the configured Nix store on every system. The
+existing `daemon` setting behaves the same way. To run host recipes or the
+baseline against an isolated store, use an absolute writable root.
 
 ```sh
-NIXFILES_TEST_ROOT=/absolute/writable/scratch pixi run --locked check-host mars
+nix develop -c env NIXFILES_STORE=/absolute/writable/scratch just check-host mars
 ```
 
-The physical store lives below that root; reported paths retain `/nix/store/`
-for cache compatibility. `NIXFILES_STORE` can explicitly select `daemon` or an
-absolute writable store root. Other values are rejected. Scratch stores use a
-private cache under their root and an empty build-users group. Daemon calls use
-Nix's configured default store without an explicit `--store` override, retaining
-the daemon's configured build-user policy and avoiding restricted-setting warnings
-for ordinary users on NixOS. Build namespaces must be
-available in the container. See the [store notes](baseline.md#testing-from-a-non-nixos-system).
-The baseline collector continues to use its scratch store explicitly on every
-platform.
+The physical store lives below that root. Reported paths retain `/nix/store/`
+for cache compatibility. Isolated stores use a private cache under their root
+and an empty build-users group. Building in a relocated store requires Linux
+user and mount namespaces. See the [store notes](baseline.md#testing-from-a-non-nixos-system).
 
 ## Activation when deployment resumes
 
@@ -126,13 +120,13 @@ paths. They never execute Disko or access real target devices.
 On a home managed by chezmoi, preview and apply separately:
 
 ```sh
-pixi run --locked dotfiles-diff /absolute/path/to/home
-pixi run --locked dotfiles-apply /absolute/path/to/home
+nix develop -c just dotfiles-diff /absolute/path/to/home
+nix develop -c just dotfiles-apply /absolute/path/to/home
 ```
 
 Both commands require an absolute destination and discover `src/chezmoi` from
 the checkout. Each destination has separate config, cache, and persistent state
-under ignored `.pixi/chezmoi/`, without using the caller's default chezmoi state.
+under ignored `.nixfiles/chezmoi/`.
 Preview does not install files. Apply creates live links to the native files in
 `src/dotfiles`; moving the checkout requires applying again from its new location.
 Application packages are installed separately. Do not use chezmoi for the same
@@ -143,7 +137,7 @@ home files owned by Home Manager on NixOS.
 Update selected direct inputs explicitly:
 
 ```sh
-pixi run --locked update-inputs nixpkgs home-manager
+nix develop -c just update-inputs nixpkgs home-manager
 ```
 
 No argument is an error. Unknown input names are rejected before any update,
@@ -160,13 +154,13 @@ the calling system. The legacy `nix`, hostless `switch`, `flatpak`, and combined
 
 ## Verification
 
-`pixi run --locked check` includes `test-workflows`: stub Nix commands verify
+`nix develop -c just check` includes `test-workflows`. Stub Nix commands verify
 host selection, argument boundaries, lock-preserving evaluation/build flags,
 store selection, selected-input updates, and refusal to activate here. Real
 chezmoi previews and applies run only in temporary homes, including after
 checkout relocation. No real update or activation is run by these tests.
 
-`pixi run --locked test-workflows-nix` uses the existing nixpkgs pin to build two
+`nix develop -c just test-workflows-nix` uses the existing nixpkgs pin to build two
 tiny fixture generations from a temporary checkout with spaces. It exercises
 host discovery, evaluation, planning, building, and closure comparison, verifying
 that the fixture lockfile stays unchanged and no result link is created. It

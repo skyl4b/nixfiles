@@ -58,11 +58,11 @@ references the same canonical directory directly. The plugin's file list and
 SHA-256 hashes match. The corrected empty alias definition is the intended value
 change.
 
-Run the checks using Pixi:
+Run the checks in the development shell.
 
 ```sh
-pixi run --locked check
-NIXFILES_TEST_ROOT=/absolute/path/to/writable/scratch pixi run --locked baseline
+nix develop -c just check
+nix develop -c env NIXFILES_STORE=/absolute/path/to/writable/scratch just baseline
 ```
 
 The baseline now has 16 checks, including the new file/alias evaluation for each

@@ -39,9 +39,8 @@ not rewrite files or create more backups.
 
 `just` is included in both user profiles. If Python is absent from your PATH,
 the recipe runs it through Nix using this repository's pinned nixpkgs input.
-Pixi is not required; Python does not need to be installed globally. On the
-current Ubuntu development machine, `pixi shell --locked` supplies the tools
-before running the same `just` command.
+On a development machine, `nix develop` supplies the tools for the same
+`just` command.
 
 The command does not start injection. To apply immediately, open Input Remapper,
 select that keyboard and `ergo_remaps`, then press Apply. This also tells the

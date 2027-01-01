@@ -33,18 +33,20 @@ After rebuilding, `just switch` works directly. For another host, replace
 
 ## Work on the repository
 
-With Pixi available, run from inside the checkout:
+Run from the checkout with the `nix-command` and `flakes` features enabled.
 
 ```sh
-pixi run --locked check
-pixi run --locked hosts
-pixi run --locked check-host jupiter
-pixi run --locked plan jupiter
+nix develop -c just check
+nix develop -c just hosts
+nix develop -c just check-host jupiter
+nix develop -c just plan jupiter
 ```
 
-Pixi supplies repository development tools. The manifest and lockfile are the
-dependency source; no Nix devShell is needed. The root justfile is the automation
-entry point.
+The development shell uses the nixpkgs pin in `flake.lock`. Run `nix develop`
+to enter it interactively and use the root justfile. If your Nix installation
+requires enabling flakes for each invocation, start the shell with
+`nix --extra-experimental-features 'nix-command flakes' develop`.
+
 Host definitions and user declarations are under `src/hosts/` and `flake.nix`,
 shared modules under `src/modules/`, shared home settings/package profiles under
 `src/home/`, and native configuration under `src/dotfiles/`. `src/chezmoi/`
@@ -278,19 +280,21 @@ enabled. See [service choices and deployment tests](modernization/virtualisation
 
 ### Run checks with a writable Nix store
 
-On a non-NixOS machine, Nix tests use an ignored writable store under
-`.pixi/nix-test`. Select another absolute root when needed:
+Host recipes, the baseline, and the portable rehearsal use your configured
+Nix store. Set `NIXFILES_STORE` to an absolute writable path to run their inner
+Nix commands against a separate store. Tests that inspect an isolated store
+use the ignored `.nixfiles/nix-test` directory by default. Set
+`NIXFILES_TEST_ROOT` to change their scratch location.
 
 ```sh
-NIXFILES_TEST_ROOT=/absolute/writable/scratch pixi run --locked baseline
-NIXFILES_TEST_ROOT=/absolute/writable/scratch pixi run --locked test-portable-nix
+nix develop -c env NIXFILES_STORE=/absolute/writable/scratch just baseline
+nix develop -c env NIXFILES_TEST_ROOT=/absolute/writable/scratch just test-git-nix
 ```
 
-Both commands write fresh reports under the temporary directory. The baseline
-checks all three host configurations and their build plans. The portable rehearsal applies
-chezmoi into a temporary home and tests real applications. Neither command
-activates a system or installs configuration into your current home. Application
-builds need the container's namespace/socket support and may fetch pinned binaries.
+The baseline checks the three workstation configurations and their build plans.
+The portable rehearsal applies chezmoi into a temporary home and tests real
+applications. Application builds may fetch pinned binaries. Running a relocated
+store can require Linux user and mount namespaces.
 See [store details](modernization/baseline.md#testing-from-a-non-nixos-system).
 
 Use the focused `test-*-nix` tasks when changing an application's native files or
@@ -299,21 +303,19 @@ include them. Review and stage only the intended files.
 
 ## Portable setup when deployment resumes
 
-Install the intended application binaries separately using the package manager
-chosen for that machine. Chezmoi installs configuration and links; the repository's
-Pixi environment is not a complete desktop application environment.
+Install the intended application binaries with the machine's package manager.
+Chezmoi installs configuration and links.
 
 Preview the destination before applying:
 
 ```sh
-pixi run --locked dotfiles-diff /absolute/path/to/home
-pixi run --locked dotfiles-apply /absolute/path/to/home
+nix develop -c just dotfiles-diff /absolute/path/to/home
+nix develop -c just dotfiles-apply /absolute/path/to/home
 ```
 
-The source checkout is discovered automatically. There is no required checkout
-location. These commands use destination-specific chezmoi state under ignored
-`.pixi/chezmoi/`, rather than the user's default chezmoi state. For a real home,
-review existing files and preserve the previous configuration before applying.
+The source checkout is discovered automatically. These commands use
+destination-specific chezmoi state under ignored `.nixfiles/chezmoi/`. For a
+real home, review existing files and preserve the configuration before applying.
 
 The adapters create live links. Editing `src/dotfiles/<app>/` changes what the
 application reads immediately; some applications need a reload. Reapplying is
@@ -352,7 +354,7 @@ On the selected NixOS machine, create the live-file anchor before activation.
 For the default anchor, from its checkout and as the intended user:
 
 ```sh
-pixi run --locked just link-checkout "${XDG_DATA_HOME:-$HOME/.local/share}/nixfiles"
+nix develop -c just link-checkout "${XDG_DATA_HOME:-$HOME/.local/share}/nixfiles"
 ```
 
 If `dotfiles.anchor` was overridden, pass that exact configured path instead.
@@ -392,9 +394,9 @@ on this machine from checks on the actual device.
 Update an explicit group, inspect the lock diff, and run the relevant checks:
 
 ```sh
-pixi run --locked update-inputs nixpkgs home-manager
-pixi run --locked check
-pixi run --locked baseline
+nix develop -c just update-inputs nixpkgs home-manager
+nix develop -c just check
+nix develop -c just baseline
 ```
 
 Update hardware, agenix, and Disko separately when appropriate. Keep their `follows` wiring

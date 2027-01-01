@@ -7,9 +7,9 @@ chezmoi deployment on other systems. Each deployed file has one owner and one
 canonical source.
 
 Repository implementation stays under `src/`, documentation under `docs/`, and
-automation primarily in the root `justfile`. Pixi manages this repository's
-development dependencies. The current machine is not running NixOS; evaluation
-and build testing here prepare for a future NixOS installation.
+automation primarily in the root `justfile`. The flake's development shell
+supplies the repository tools from the locked nixpkgs input. The modernization
+work began on a non-NixOS machine in preparation for a future installation.
 
 ## Decisions recorded on 2026-10-19
 
@@ -176,10 +176,8 @@ The main layout is now in place. `src/pkgs/` is reserved for future custom
 derivations and is not created as an empty placeholder:
 
 ```text
-flake.nix
+flake.nix             # Hosts and development shell
 flake.lock
-pixi.toml             # Development dependencies and task entry points
-pixi.lock
 justfile              # Recipes and their embedded scripts
 src/
   lib/
@@ -204,10 +202,9 @@ docs/modernization/
 ```
 
 Keep only entry-point files, README/license, and version-control metadata at the
-root alongside `src/` and `docs/`. Runtime environments and test state stay in
-ignored `.pixi/` or an explicitly selected scratch directory. Use just recipes
-for shell automation instead of adding a root `scripts/` directory. Do not add
-a Nix devShell to supply this repository's development tools; add them to Pixi.
+root alongside `src/` and `docs/`. Test state goes under ignored
+`.nixfiles/` or an explicitly selected scratch directory. Use just recipes for
+shell automation.
 
 | Original source | Destination | Owner |
 | --- | --- | --- |
@@ -280,7 +277,7 @@ remain pending, as distinguished from the repository checks above.
 | --- | --- | --- |
 | P2 | NIX-10–NIX-13 | Shared `mkHost`, `specialArgs`/`extraSpecialArgs`, central overlays, common NixOS modules, verified hardware |
 | P3 | NIX-14–NIX-16 | Evaluated API migrations, deliberate firewall/service policy, controlled input updates |
-| P4 | NIX-17–NIX-19 | Separate user/project tooling, repository dependencies in Pixi, host-explicit recipes, tested chezmoi deployment on another distro |
+| P4 | NIX-17–NIX-19 | Separate user/project tooling, pinned repository dependencies, host-explicit recipes, tested chezmoi deployment on another distro |
 | P5 | NIX-20–NIX-21 | All three host configurations validate; complete builds, installation, and target-machine tests remain deployment gates |
 
 After each change, rerun the collector and compare the relevant host/package

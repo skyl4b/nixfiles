@@ -284,8 +284,8 @@ decrypted by agenix. For the credential setup used during installation, see
 Repository-side preparation can now use:
 
 ```sh
-pixi run --locked check-host moon
-pixi run --locked plan moon
+nix develop -c just check-host moon
+nix develop -c just plan moon
 ```
 
 Evaluation and build plans do not verify that the planned labels exist or that

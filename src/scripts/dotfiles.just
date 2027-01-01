@@ -37,7 +37,7 @@ _dotfiles action destination:
     [[ "$destination" == /* ]] || { printf 'Supply an absolute destination home.\n' >&2; exit 2; }
     destination=$(realpath -m -- "$destination")
     key=$(printf '%s' "$destination" | sha256sum | cut -d ' ' -f 1)
-    state="$NIXFILES_CHECKOUT/.pixi/chezmoi/$key"
+    state="$NIXFILES_CHECKOUT/.nixfiles/chezmoi/$key"
     mkdir -p -- "$state"
     touch "$state/chezmoi.toml"
     chez=(chezmoi --source "$NIXFILES_CHECKOUT/src/chezmoi" --working-tree "$NIXFILES_CHECKOUT"

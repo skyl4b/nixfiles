@@ -77,7 +77,7 @@ checkout path remains outside tracked configuration.
 When deployment resumes, the justfile can set the selected anchor explicitly:
 
 ```sh
-pixi run --locked just link-checkout /absolute/path/to/the/selected/anchor
+nix develop -c just link-checkout /absolute/path/to/the/selected/anchor
 ```
 
 The recipe discovers the checkout using `justfile_directory()`. It accepts an
@@ -96,11 +96,11 @@ user's home. Moon still has no host configuration.
 
 ## Verification
 
-Run tooling and portable tests using Pixi:
+Use the development shell for tooling and portable tests.
 
 ```sh
-pixi run --locked check
-pixi run --locked test-git
+nix develop -c just check
+nix develop -c just test-git
 ```
 
 `check` includes `test-git`; the second command is useful when changing only the
@@ -113,8 +113,8 @@ that real files, directories, and relative paths are refused.
 Build and inspect the actual Home Manager file tree with Nix:
 
 ```sh
-NIXFILES_TEST_ROOT=/absolute/path/to/writable/scratch pixi run --locked test-git-nix
-NIXFILES_TEST_ROOT=/absolute/path/to/writable/scratch pixi run --locked baseline
+nix develop -c env NIXFILES_TEST_ROOT=/absolute/path/to/writable/scratch just test-git-nix
+nix develop -c env NIXFILES_STORE=/absolute/path/to/writable/scratch just baseline
 ```
 
 `test-git-nix` uses the pinned Home Manager library to build only the isolated

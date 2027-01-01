@@ -45,7 +45,7 @@ in
 
   files = cfg.home-files;
 
-  # Test executables only; repository development dependencies remain in Pixi.
+  # Test executables only; the dev shell supplies the repository tools.
   runtime = pkgs.buildEnv {
     name = "nixfiles-terminal-tests";
     paths = [ pkgs.tmux pkgs.ghostty pkgs.cascadia-code pkgs.fontconfig pkgs.bash pkgs.coreutils pkgs.gnugrep pkgs.procps ];

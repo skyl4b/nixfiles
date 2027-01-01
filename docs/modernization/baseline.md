@@ -4,15 +4,13 @@ This page preserves the original 2026-10-18 snapshot. Helix was subsequently
 removed by user decision; see [validation after the cleanup](validation-2026-10-19.md)
 and the subsequent [Home Manager module validation](home-modules.md) for later
 results. The old Helix fetch failure below is historical. The current collector
-also evaluates home files, session settings, and aliases, for 16 checks in total.
+also evaluates home files, session settings, aliases, and host policy.
 
 Recorded on 2026-10-18 against commit
 `dcf4c769c6b4baac198e2741b6fc1b1a02e94ac1` on
 `codex/modernization-baseline`. The tracked Nix configuration and lockfile were
-unchanged when checked. The local Pixi manifest and lockfile now supply the
-development tools and task entry points; `.gitattributes` and `.gitignore` were
-left untouched. This is preparation for returning to NixOS, performed on a
-non-NixOS machine.
+unchanged when checked. The baseline was collected on a non-NixOS machine
+during preparation for returning to NixOS.
 
 ## Configuration inventory
 
@@ -40,31 +38,22 @@ lockfile are from November 2025. This baseline deliberately retains the pins.
 
 ## Testing from a non-NixOS system
 
-Pixi manages Nix 2.35.3, just, Bash, coreutils, Git, and ShellCheck for this
-repository. All automation is embedded in the `justfile` and exposed as Pixi
-tasks. Use `pixi run --locked check` for formatting, ShellCheck, and store-free
-Nix syntax checks; use `pixi run --locked baseline` for the host baseline.
-
-The baseline uses a local chroot store rooted at the absolute checkout path
-`.pixi/nix-test` by default. Store files live at
-`.pixi/nix-test/nix/store`, the database under `.pixi/nix-test/nix/var/nix`, and
-caches under `.pixi/nix-test/cache`. All are covered by the existing `.pixi/`
-ignore rule. Reports go to a fresh temporary directory outside the checkout.
-
-To select another writable root, supply an absolute path:
+Use the pinned development shell to run the check suite and host baseline.
 
 ```sh
-NIXFILES_TEST_ROOT=/absolute/path/to/scratch pixi run --locked baseline
+nix develop -c just check
+nix develop -c just baseline
 ```
 
-Nix receives `--store "$NIXFILES_TEST_ROOT"` and an empty `build-users-group` for
-this user-owned store. Its logical store path remains `/nix/store`, preserving
+The baseline uses the configured Nix store and writes reports to a fresh
+temporary directory. For a separate local store, run
+`nix develop -c env NIXFILES_STORE=/absolute/path/to/scratch just baseline`.
+Nix uses that directory as the physical store root and puts caches under its
+`cache` subdirectory. Its logical store path remains `/nix/store`, preserving
 compatibility with the standard binary cache. Do not set `NIX_STORE_DIR` to the
 scratch path: changing the logical path prevents reuse of ordinary substitutes.
-No system-wide store, daemon, or NixOS installation is needed for these tests.
-Building and executing store programs requires Linux user and mount namespaces;
-this environment successfully built Catppuccin evaluation dependencies in the
-relocated store. See the [Nix local store manual](https://nix.dev/manual/nix/2.34/store/types/local-store.html).
+Building and executing programs from a relocated store requires Linux user and
+mount namespaces. See the [Nix local store manual](https://nix.dev/manual/nix/2.34/store/types/local-store.html).
 
 Evaluation can download pinned sources and build import-from-derivation
 dependencies even with `flake check --no-build` or a system build dry run.

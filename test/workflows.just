@@ -83,12 +83,7 @@ test-workflows:
     assert len(diffs) == 1 and diffs[0][-2:] == [
         "/nix/store/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-probe-1",
         "/nix/store/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-probe-2"]
-    assert "--store" not in calls[-1]
-    assert "build-users-group" not in calls[-1]
-    if os.path.exists("/etc/NIXOS"):
-        assert "--store" not in calls[-2]
-    else:
-        assert calls[-2][calls[-2].index("--store") + 1] == os.environ["NIXFILES_TEST_ROOT"]
+    assert all("--store" not in args and "build-users-group" not in args for args in calls[-2:])
     assert all("store with spaces" in args[args.index("--store") + 1] for args in calls[:-2])
     PY
     export PATH="$original_path"

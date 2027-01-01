@@ -30,14 +30,14 @@ separate from committing the repository.
 On each installed host, copy the existing key using an absolute source path:
 
 ```sh
-pixi run --locked provision-identity "$HOME/.ssh/nixfiles-secrets"
+just provision-identity "$HOME/.ssh/nixfiles-secrets"
 ```
 
 Use the actual location of your private key in place of that example. From the
 installer, after mounting the target filesystems, specify the target root:
 
 ```sh
-pixi run --locked provision-identity /absolute/path/to/nixfiles-secrets /mnt
+just provision-identity /absolute/path/to/nixfiles-secrets /mnt
 ```
 
 The recipe uses `sudo`, sets root ownership and directory/file permissions, and
@@ -63,7 +63,7 @@ Generate the password hash on the development machine using an interactive
 password prompt. From the repository checkout:
 
 ```sh
-pixi run --locked just _nix shell .#nixosConfigurations.moon.pkgs.mkpasswd \
+nix develop -c just _nix shell .#nixosConfigurations.moon.pkgs.mkpasswd \
   -c mkpasswd --method=yescrypt
 ```
 
@@ -72,7 +72,7 @@ local. Next, open the encrypted secret's temporary editor and put exactly that
 one hash line in it:
 
 ```sh
-pixi run --locked just _nix shell .#nixosConfigurations.moon.pkgs.agenix \
+nix develop -c just _nix shell .#nixosConfigurations.moon.pkgs.agenix \
   -c sh -c 'cd src/secrets && exec agenix -e skylab-password.age'
 ```
 
@@ -85,7 +85,7 @@ its `--identity` option when that key is not in a default SSH identity location.
 For example, to edit using the original shared private key:
 
 ```sh
-pixi run --locked just _nix shell .#nixosConfigurations.moon.pkgs.agenix \
+nix develop -c just _nix shell .#nixosConfigurations.moon.pkgs.agenix \
   -c sh -c 'cd src/secrets && exec agenix -e skylab-password.age --identity "$1"' \
   sh "$HOME/.ssh/nixfiles-secrets"
 ```
@@ -104,7 +104,7 @@ runs activation, rather than waiting until the first reboot. Test decryption
 locally before installation without displaying the password hash:
 
 ```sh
-pixi run --locked just _nix shell .#nixosConfigurations.moon.pkgs.agenix \
+nix develop -c just _nix shell .#nixosConfigurations.moon.pkgs.agenix \
   -c sh -c 'cd src/secrets && exec agenix -d skylab-password.age --identity "$1" >/dev/null' \
   sh "$HOME/.ssh/nixfiles-secrets"
 ```

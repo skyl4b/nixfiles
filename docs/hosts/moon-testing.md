@@ -9,14 +9,12 @@ For the ordered live-USB procedure, use the [device installation guide](../insta
 
 ## Build before installation
 
-From the checkout on a Linux machine with Pixi, use a writable store on a disk
-with sufficient free space. The default below is ignored by Git and follows the
-checkout; it is not a required installation path. The earlier scratch store in
-`/tmp` is on tmpfs on the current machine, so prefer disk storage for this build.
+From the checkout on a Linux machine with Nix, use a store on a disk with
+sufficient free space. The recipes use your configured Nix store. For a separate
+store, set `NIXFILES_STORE` to an absolute path on that disk.
 
 ```sh
-pixi shell --locked
-export NIXFILES_TEST_ROOT="$PWD/.pixi/nix-test"
+nix develop
 just check
 just check-host moon
 just plan moon

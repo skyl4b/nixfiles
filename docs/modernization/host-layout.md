@@ -89,8 +89,8 @@ has been created; deployment details remain deferred.
 ## Verification
 
 ```sh
-pixi run --locked check
-NIXFILES_TEST_ROOT=/absolute/path/to/writable/scratch pixi run --locked baseline
+nix develop -c just check
+nix develop -c env NIXFILES_STORE=/absolute/path/to/writable/scratch just baseline
 ```
 
 The collector now has 18 checks. Its two new host-policy snapshots record defined

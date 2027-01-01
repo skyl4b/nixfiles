@@ -49,6 +49,28 @@
       };
     in
     {
+      devShells = inputs.nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" ] (system:
+        let
+          pkgs = inputs.nixpkgs.legacyPackages.${system};
+          pythonWithTestLibraries = pkgs.python3.withPackages (ps: [ ps.pexpect ps.pyte ]);
+        in
+        {
+          default = pkgs.mkShellNoCC {
+            packages = with pkgs; [
+              bashInteractive
+              chezmoi
+              coreutils
+              git
+              jq
+              just
+              lua
+              pythonWithTestLibraries
+              shellcheck
+              tmux
+            ];
+          };
+        });
+
       nixosConfigurations = {
         europa = mkHost {
           hostName = "europa";

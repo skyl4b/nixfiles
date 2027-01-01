@@ -1,18 +1,11 @@
-# Capture all three hosts' evaluation, warnings, package names, and build plans
+# Capture workstation evaluation, warnings, package names, and build plans
 baseline:
     #!/usr/bin/env bash
     set -euo pipefail
     umask 077
-    case "$NIXFILES_TEST_ROOT" in
-        /*) ;;
-        *) printf 'NIXFILES_TEST_ROOT must be an absolute path.\n' >&2; exit 2 ;;
-    esac
-    mkdir -p "$NIXFILES_TEST_ROOT/cache"
-    export XDG_CACHE_HOME="$NIXFILES_TEST_ROOT/cache"
     report_dir=$(mktemp -d "${TMPDIR:-/tmp}/nixfiles-baseline.XXXXXX")
     summary="$report_dir/summary.md"
-    nix_cmd=(nix --extra-experimental-features 'nix-command flakes'
-        --store "$NIXFILES_TEST_ROOT" --option build-users-group '')
+    nix_cmd=(just _nix)
     failures=0
 
     {
@@ -21,7 +14,7 @@ baseline:
         printf 'Commit: %s\n\n' "$(git rev-parse HEAD)"
         printf 'Branch: %s\n\n' "$(git branch --show-current)"
         printf 'Lock SHA-256: %s\n\n' "$(sha256sum flake.lock | cut -d ' ' -f 1)"
-        printf 'Test store root: %s\n\n' "$NIXFILES_TEST_ROOT"
+        printf 'Nix store selection: %s\n\n' "$NIXFILES_STORE"
         printf 'Working tree at capture:\n\n```text\n'
         git status --short
         printf '```\n\n'

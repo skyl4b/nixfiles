@@ -7,8 +7,7 @@ Rust tooling they need.
 
 The flake has four direct inputs and seven lock nodes, with one nixpkgs node.
 Only the agenix overlay remains. All retained direct input revisions and state
-versions are unchanged. This repository has no Rust sources and gains no Rust
-development dependency; its development tools remain in Pixi.
+versions are unchanged. This repository has no Rust sources.
 
 Dioxus, wasm-bindgen, and the existing LLVM linker package remain for the broader
 development-package audit. Removing the global toolchain does not remove Rust

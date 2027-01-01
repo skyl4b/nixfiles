@@ -66,18 +66,10 @@ _nix +args:
     #!/usr/bin/env bash
     set -euo pipefail
     store="$NIXFILES_STORE"
-    if [[ "$store" == auto ]]; then
-        if [[ -e /etc/NIXOS ]]; then
-            store=daemon
-        else
-            store="$NIXFILES_TEST_ROOT"
-        fi
-    fi
     nix_cmd=(nix --extra-experimental-features 'nix-command flakes')
     case "$store" in
-        # NixOS already defaults to the system daemon. An explicit store setting
-        # is forwarded to the daemon and warns for ordinary, untrusted users.
-        daemon) ;;
+        # Let Nix use its configured store, including daemon auto-detection.
+        auto|daemon) ;;
         /*)
             mkdir -p -- "$store/cache"
             export XDG_CACHE_HOME="$store/cache"

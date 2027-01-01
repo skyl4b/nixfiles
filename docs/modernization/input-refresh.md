@@ -57,8 +57,8 @@ no longer needs the Darwin, systems, or Home Manager inputs. The obsolete agenix
 Home Manager override is removed. The updated nixos-hardware flake adds a
 nixpkgs input; it now follows the root pin instead of retaining a second revision.
 
-The Rust overlay/toolchain and unused Catppuccin input remain absent. No new
-repository devShell or development dependency is added; Pixi remains unchanged.
+The refresh kept the Rust toolchain, Rust overlay, and unused Catppuccin input
+out of the flake.
 
 ## Compatibility changes
 

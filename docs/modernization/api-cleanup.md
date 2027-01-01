@@ -64,8 +64,8 @@ Qt enum and removed package references. The baseline therefore has 19 checks.
 This fixture proves evaluation only, not a graphical session or deployment.
 
 ```sh
-pixi run --locked check
-NIXFILES_TEST_ROOT=/absolute/path/to/writable/scratch pixi run --locked baseline
+nix develop -c just check
+nix develop -c env NIXFILES_STORE=/absolute/path/to/writable/scratch just baseline
 ```
 
 Validated on 2026-10-19: the portable `check` suite passed; after adding the

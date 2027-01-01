@@ -45,9 +45,9 @@ shell integration in that shell's startup configuration.
 ## Verification
 
 ```sh
-pixi run --locked check
-NIXFILES_TEST_ROOT=/absolute/path/to/writable/scratch pixi run --locked test-desktop-tools-nix
-NIXFILES_TEST_ROOT=/absolute/path/to/writable/scratch pixi run --locked baseline
+nix develop -c just check
+nix develop -c env NIXFILES_TEST_ROOT=/absolute/path/to/writable/scratch just test-desktop-tools-nix
+nix develop -c env NIXFILES_STORE=/absolute/path/to/writable/scratch just baseline
 ```
 
 `check` includes `test-desktop-tools`: it applies chezmoi into a temporary home,
@@ -56,9 +56,9 @@ KDL and rc semantics are checked by the pinned applications in the Nix test.
 
 `test-desktop-tools-nix` builds the isolated Home Manager file tree, checks Bash
 integration and session variables, and moves the checkout before starting the
-applications. Both checkout and XDG paths contain spaces. Development tools and
-Python terminal-test libraries remain in Pixi. Nix supplies application binaries
-and the private display tools used for actual runtime checks.
+applications. Both checkout and XDG paths contain spaces. The development shell
+supplies the tools and Python terminal-test libraries. The test fixture supplies
+the application binaries and private display tools for runtime checks.
 
 Zellij runs with a private socket directory and a test-only Bash pane, without
 reading shell startup files. Its test checks initial locked mode, Ctrl-Space
@@ -81,8 +81,8 @@ Test configurations, logs, sessions, viewer state, and the PDF fixture remain in
 temporary directories. No Home Manager activation or deployment is performed.
 
 The shared `src/tests/flake-inputs.nix` loader reads the Git-filtered checkout and
-encodes its path for URI use. This keeps ignored Pixi environments and scratch
-data out of the test store, including when checkout paths contain spaces.
+encodes its path for URI use. This keeps ignored scratch data out of the test
+store, including when checkout paths contain spaces.
 The previous unfiltered loader copied the environment on each changed snapshot;
 those redundant test snapshots were removed through Nix's store management.
 

@@ -76,9 +76,9 @@ these vendored assets.
 ## Verification
 
 ```sh
-pixi run --locked check
-NIXFILES_TEST_ROOT=/absolute/path/to/writable/scratch pixi run --locked test-cli-tools-nix
-NIXFILES_TEST_ROOT=/absolute/path/to/writable/scratch pixi run --locked baseline
+nix develop -c just check
+nix develop -c env NIXFILES_TEST_ROOT=/absolute/path/to/writable/scratch just test-cli-tools-nix
+nix develop -c env NIXFILES_STORE=/absolute/path/to/writable/scratch just baseline
 ```
 
 `check` includes `test-cli-tools`, which verifies chezmoi links, TOML and theme XML
@@ -94,7 +94,7 @@ Live edits verify config loading, including bottom's actual theme colors.
 All configs, caches, pages, search fixtures, and outputs stay in temporary
 directories. No Home Manager activation or deployment is performed.
 
-Development tools and terminal-test libraries come from Pixi. Test automation
+The development shell supplies the tools and terminal-test libraries. Test automation
 lives in the justfile, with the isolated Nix fixture in `src/tests/cli-tools.nix`.
 
 Validated on 2026-10-19: `check` passed, including all 40 Nix source parses and

@@ -112,7 +112,7 @@ test-install-workflows:
         assert destination.read_bytes() == before
 
         # Copy a real Git working tree, including an uncommitted hardware module.
-        (checkout / '.gitignore').write_text('.pixi/\n')
+        (checkout / '.gitignore').write_text('/.nixfiles/\n')
         (checkout / 'README.md').write_text('fixture\n')
         (checkout / 'deleted.txt').write_text('deleted after commit\n')
         subprocess.run(['git', '-C', str(checkout), 'add', 'README.md', '.gitignore', 'deleted.txt'],
@@ -121,8 +121,8 @@ test-install-workflows:
                         'commit', '-qm', 'fixture'], env=environment, check=True)
         (checkout / 'deleted.txt').unlink()
         (checkout / 'local.txt').write_text('uncommitted local edit\n')
-        (checkout / '.pixi').mkdir()
-        (checkout / '.pixi/cache.bin').write_text('do not copy\n')
+        (checkout / '.nixfiles').mkdir()
+        (checkout / '.nixfiles/cache.bin').write_text('do not copy\n')
         (root / 'etc').mkdir()
         (root / 'etc/passwd').write_text(f'probe:x:{os.getuid()}:{os.getgid()}::/home/probe:/bin/sh\n')
         (root / 'home/probe').mkdir(parents=True)
@@ -133,7 +133,7 @@ test-install-workflows:
         assert subprocess.check_output(['just', '--justfile', str(installed / 'justfile'), '--summary'], env=environment) == subprocess.check_output(['just', '--justfile', str(checkout / 'justfile'), '--summary'], env=environment)
         assert (installed / 'src/hosts/probe/hardware-configuration.nix').read_bytes() == before
         assert (installed / 'local.txt').read_text() == 'uncommitted local edit\n'
-        assert not (installed / '.pixi').exists() and not (installed / 'deleted.txt').exists()
+        assert not (installed / '.nixfiles').exists() and not (installed / 'deleted.txt').exists()
         assert os.readlink(anchor) == '/home/probe/Projects/nixfiles'
         assert installed.stat().st_uid == os.getuid() and anchor.lstat().st_gid == os.getgid()
         for argument in [['rev-parse', 'HEAD'], ['symbolic-ref', '--short', 'HEAD']]:

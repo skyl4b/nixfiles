@@ -109,8 +109,8 @@ policy, SSH/CUPS settings, Docker endpoints, and libvirt arguments. They are
 observations without custom assertion guards in the modules.
 
 ```sh
-pixi run --locked just _syntax
-NIXFILES_TEST_ROOT=/absolute/path/to/writable/scratch pixi run --locked baseline
+nix develop -c just _syntax
+nix develop -c env NIXFILES_STORE=/absolute/path/to/writable/scratch just baseline
 ```
 
 Validated on 2026-10-19: all 44 Nix sources parsed and all 19 baseline checks
